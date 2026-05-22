@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Collection Center Summary Generator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23305496'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-family='Arial' font-weight='700' fill='white'%3EΣ%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="badge">XLSX &bull; Auto-generated</div>
+      <h1>Collection Center Summary</h1>
+      <p class="sub">
+        Upload your billing Excel file. Get a formatted summary
+        grouped by collection center &mdash; with payment-method breakdowns,
+        grand totals, and a clean format ready to share.
+      </p>
+    </header>
+
+    <!-- Upload card -->
+    <section class="card" id="uploadCard">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button"
+           aria-label="Click or drag an Excel file to upload">
+        <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+        <h2 class="dz-title">Drop your Excel file here</h2>
+        <p class="dz-sub">or <span class="dz-link">browse from your computer</span></p>
+        <p class="dz-meta">.xlsx or .xlsm &middot; up to {{ max_mb }} MB</p>
+        <input id="fileInput" type="file" accept=".xlsx,.xlsm" hidden />
+      </div>
+
+      <div class="actions">
+        <button id="sampleBtn" class="btn ghost" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download sample input
+        </button>
+        <p class="hint">No file? Grab the sample to see the expected format.</p>
+      </div>
+    </section>
+
+    <!-- Status card (hidden by default) -->
+    <section class="card status hidden" id="statusCard" aria-live="polite">
+      <div class="status-row" id="statusBusy">
+        <div class="spinner"></div>
+        <div>
+          <div class="status-title">Processing your file&hellip;</div>
+          <div class="status-sub" id="busyFileName">&nbsp;</div>
+        </div>
+      </div>
+
+      <div class="status-row success hidden" id="statusSuccess">
+        <div class="check-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <div>
+          <div class="status-title">Summary generated successfully!</div>
+          <div class="status-sub">Check your downloads folder for
+            <code>Collection_Center_Summary.xlsx</code></div>
+        </div>
+        <button id="resetBtn" class="btn ghost small">Upload another file</button>
+      </div>
+
+      <div class="status-row error hidden" id="statusError">
+        <div class="x-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6"  y1="6" x2="18" y2="18"/>
+          </svg>
+        </div>
+        <div>
+          <div class="status-title">Something went wrong</div>
+          <div class="status-sub" id="errorMsg"></div>
+        </div>
+        <button id="retryBtn" class="btn ghost small">Try again</button>
+      </div>
+    </section>
+
+    <!-- Feature grid -->
+    <section class="features">
+      <div class="feature">
+        <div class="feat-icon">📊</div>
+        <h3>Grouped totals</h3>
+        <p>One row per Collection Center with Amount, Discount, Paid, Due, and Net Amount.</p>
+      </div>
+      <div class="feature">
+        <div class="feat-icon">💳</div>
+        <h3>Payment breakdown</h3>
+        <p>Cash, UPI, Card, Bank Transfer totals per center, detected automatically.</p>
+      </div>
+      <div class="feature">
+        <div class="feat-icon">🚶</div>
+        <h3>Walk-in bucket</h3>
+        <p>Blank or missing centers are grouped under <em>Walkin Collection</em>.</p>
+      </div>
+      <div class="feature">
+        <div class="feat-icon">∑</div>
+        <h3>Live grand total</h3>
+        <p>Real Excel <code>SUM()</code> formulas that recalculate when you edit data.</p>
+      </div>
+    </section>
+
+    <footer class="foot">
+      Built with Python &bull; Flask &bull; Pandas &bull; OpenPyXL
+    </footer>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
